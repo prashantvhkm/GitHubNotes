@@ -1,0 +1,1618 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=yes"
+    />
+    <title>Git & GitHub Student Hub</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&family=Syne:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+    />
+    <style>
+      /* ── DESIGN TOKENS ──────────────────────────────────── */
+      :root {
+        --accent: #16a34a;
+        --accent-light: #22c55e;
+        --accent-muted: #dcfce7;
+        --accent-dim: #bbf7d0;
+        --warning: #f59e0b;
+        --danger: #ef4444;
+        --info: #3b82f6;
+
+        --bg: #f4f6f8;
+        --bg-card: #ffffff;
+        --bg-nav: rgba(255, 255, 255, 0.92);
+        --bg-code: #f0f4f8;
+        --bg-notes: #fffdf5;
+        --bg-terminal: #1a1f2e;
+
+        --text-primary: #0f172a;
+        --text-secondary: #475569;
+        --text-muted: #94a3b8;
+        --text-code: #0f4c2e;
+
+        --border: #e2e8f0;
+        --border-light: #f1f5f9;
+        --shadow-sm:
+          0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+        --shadow-md:
+          0 4px 16px rgba(0, 0, 0, 0.07), 0 1px 4px rgba(0, 0, 0, 0.04);
+        --shadow-lg:
+          0 12px 32px rgba(0, 0, 0, 0.09), 0 2px 8px rgba(0, 0, 0, 0.05);
+        --radius: 14px;
+        --radius-sm: 8px;
+        --radius-pill: 999px;
+      }
+
+      [data-theme="dark"] {
+        --bg: #0d1117;
+        --bg-card: #161b22;
+        --bg-nav: rgba(13, 17, 23, 0.95);
+        --bg-code: #21262d;
+        --bg-notes: #1a1f1a;
+        --bg-terminal: #010409;
+
+        --text-primary: #e6edf3;
+        --text-secondary: #8b949e;
+        --text-muted: #484f58;
+        --text-code: #7ee787;
+
+        --border: #30363d;
+        --border-light: #21262d;
+        --accent-muted: #0d2818;
+        --accent-dim: #1a3a20;
+        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+        --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.5);
+        --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.6);
+      }
+
+      /* ── BASE ──────────────────────────────────────────── */
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text-primary);
+        font-family: "DM Sans", sans-serif;
+        font-size: 15px;
+        line-height: 1.6;
+        transition:
+          background 0.3s,
+          color 0.3s;
+        min-height: 100vh;
+      }
+
+      /* ── SCROLLBAR ──────────────────────────────────────── */
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--border);
+        border-radius: 99px;
+      }
+
+      /* ── NAVBAR ──────────────────────────────────────────── */
+      .navbar {
+        background: var(--bg-nav);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        padding: 0.85rem 0;
+      }
+      .navbar-inner {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 0 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        font-family: "Syne", sans-serif;
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: var(--text-primary);
+        text-decoration: none;
+        letter-spacing: -0.3px;
+      }
+      .brand-icon {
+        width: 36px;
+        height: 36px;
+        background: var(--accent);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+      }
+      .brand-dot {
+        color: var(--accent);
+      }
+      .nav-right {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      /* ── THEME TOGGLE ─────────────────────────────────── */
+      .theme-toggle {
+        width: 52px;
+        height: 28px;
+        background: var(--bg-code);
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius-pill);
+        cursor: pointer;
+        position: relative;
+        transition: all 0.3s;
+        flex-shrink: 0;
+      }
+      .theme-toggle-thumb {
+        width: 20px;
+        height: 20px;
+        background: var(--accent);
+        border-radius: 50%;
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        transition: transform 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.6rem;
+        color: white;
+      }
+      [data-theme="dark"] .theme-toggle-thumb {
+        transform: translateX(24px);
+      }
+      .badge-pill {
+        background: var(--accent-muted);
+        color: var(--accent);
+        border: 1px solid var(--accent-dim);
+        border-radius: var(--radius-pill);
+        padding: 0.3rem 0.9rem;
+        font-size: 0.78rem;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      /* ── LAYOUT ──────────────────────────────────────── */
+      .container {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 2rem 1.5rem;
+      }
+      .grid-main {
+        display: grid;
+        grid-template-columns: 1fr 340px;
+        gap: 1.75rem;
+        align-items: start;
+      }
+      @media (max-width: 900px) {
+        .grid-main {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* ── SECTION HEADER ────────────────────────────────── */
+      .section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1.25rem;
+        flex-wrap: wrap;
+      }
+      .section-title {
+        font-family: "Syne", sans-serif;
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .section-title i {
+        color: var(--accent);
+        font-size: 1.2rem;
+      }
+
+      /* ── SEARCH ────────────────────────────────────────── */
+      .search-wrap {
+        position: relative;
+        flex: 1;
+        max-width: 280px;
+      }
+      .search-wrap i {
+        position: absolute;
+        left: 0.8rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+        pointer-events: none;
+      }
+      .search-input {
+        width: 100%;
+        background: var(--bg-card);
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius-pill);
+        padding: 0.5rem 1rem 0.5rem 2.4rem;
+        font-size: 0.88rem;
+        font-family: "DM Sans", sans-serif;
+        color: var(--text-primary);
+        outline: none;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
+      }
+      .search-input::placeholder {
+        color: var(--text-muted);
+      }
+      .search-input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12);
+      }
+      .result-count {
+        font-size: 0.82rem;
+        color: var(--text-muted);
+        font-weight: 500;
+        background: var(--bg-code);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-pill);
+        padding: 0.25rem 0.8rem;
+      }
+
+      /* ── COMMAND CARDS ─────────────────────────────────── */
+      .cmd-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1.4rem 1.5rem;
+        margin-bottom: 1.2rem;
+        box-shadow: var(--shadow-sm);
+        transition: box-shadow 0.2s;
+      }
+      .cmd-card:hover {
+        box-shadow: var(--shadow-md);
+      }
+
+      .cat-header {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding-bottom: 0.9rem;
+        border-bottom: 2px solid var(--accent-muted);
+        margin-bottom: 0.4rem;
+      }
+      .cat-header i {
+        color: var(--accent);
+        font-size: 1.1rem;
+      }
+      .cat-title {
+        font-family: "Syne", sans-serif;
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        flex: 1;
+      }
+      .cat-count {
+        background: var(--accent-muted);
+        color: var(--accent);
+        border-radius: var(--radius-pill);
+        padding: 0.15rem 0.65rem;
+        font-size: 0.75rem;
+        font-weight: 700;
+      }
+
+      /* ── COMMAND ROW ───────────────────────────────────── */
+      .cmd-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid var(--border-light);
+        flex-wrap: wrap;
+      }
+      .cmd-row:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+      .cmd-left {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.65rem;
+        flex: 1;
+        min-width: 0;
+        flex-wrap: wrap;
+      }
+
+      .cmd-code {
+        background: var(--bg-code);
+        color: var(--text-code);
+        font-family: "DM Mono", monospace;
+        font-size: 0.85rem;
+        font-weight: 500;
+        padding: 0.25rem 0.7rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      [data-theme="dark"] .cmd-code {
+        color: #7ee787;
+        background: #0d2818;
+        border-color: #1a3a20;
+      }
+
+      .cmd-desc {
+        font-size: 0.88rem;
+        color: var(--text-secondary);
+        line-height: 1.5;
+        padding-top: 0.25rem;
+        flex: 1;
+        min-width: 140px;
+      }
+
+      .copy-btn {
+        background: var(--bg-card);
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius-pill);
+        padding: 0.25rem 0.85rem;
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        cursor: pointer;
+        white-space: nowrap;
+        transition: all 0.15s;
+        font-family: "DM Sans", sans-serif;
+        flex-shrink: 0;
+      }
+      .copy-btn:hover {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: white;
+        transform: scale(0.97);
+      }
+      .copy-btn.copied {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: white;
+      }
+
+      /* ── NOTES SIDEBAR ─────────────────────────────────── */
+      .sidebar-sticky {
+        position: sticky;
+        top: 80px;
+      }
+      .notes-card {
+        background: var(--bg-notes);
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1.4rem;
+        box-shadow: var(--shadow-sm);
+        transition: background 0.3s;
+      }
+      .notes-header {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+      }
+      .notes-header i {
+        color: var(--warning);
+        font-size: 1.2rem;
+      }
+      .notes-title {
+        font-family: "Syne", sans-serif;
+        font-size: 1rem;
+        font-weight: 700;
+      }
+
+      .notes-textarea {
+        width: 100%;
+        background: var(--bg-card);
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 0.75rem 1rem;
+        font-size: 0.88rem;
+        font-family: "DM Mono", monospace;
+        color: var(--text-primary);
+        resize: vertical;
+        min-height: 180px;
+        outline: none;
+        line-height: 1.6;
+        transition:
+          border-color 0.2s,
+          background 0.3s;
+      }
+      .notes-textarea::placeholder {
+        color: var(--text-muted);
+        font-family: "DM Sans", sans-serif;
+      }
+      .notes-textarea:focus {
+        border-color: var(--accent);
+      }
+
+      .notes-actions {
+        display: flex;
+        gap: 0.6rem;
+        margin-top: 0.85rem;
+        flex-wrap: wrap;
+      }
+      .btn-save {
+        background: var(--accent);
+        color: white;
+        border: none;
+        border-radius: var(--radius-pill);
+        padding: 0.45rem 1.1rem;
+        font-size: 0.83rem;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: "DM Sans", sans-serif;
+        transition:
+          opacity 0.2s,
+          transform 0.15s;
+      }
+      .btn-save:hover {
+        opacity: 0.88;
+        transform: scale(0.97);
+      }
+      .btn-clear {
+        background: transparent;
+        color: var(--text-secondary);
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius-pill);
+        padding: 0.45rem 1.1rem;
+        font-size: 0.83rem;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: "DM Sans", sans-serif;
+        transition: all 0.2s;
+      }
+      .btn-clear:hover {
+        border-color: var(--danger);
+        color: var(--danger);
+      }
+
+      .tip-box {
+        background: var(--bg-code);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 0.85rem;
+        margin-top: 1.1rem;
+        font-size: 0.83rem;
+        color: var(--text-secondary);
+      }
+      .tip-box strong {
+        color: var(--text-primary);
+      }
+      .tip-box code {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        padding: 0.1rem 0.4rem;
+        font-size: 0.8rem;
+        font-family: "DM Mono", monospace;
+        color: var(--text-code);
+      }
+      [data-theme="dark"] .tip-box code {
+        color: #7ee787;
+      }
+
+      /* ── LEARNING ZONE ─────────────────────────────────── */
+      .learning-zone {
+        margin-top: 2.5rem;
+      }
+      .zone-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+      }
+      .zone-title {
+        font-family: "Syne", sans-serif;
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: var(--text-primary);
+      }
+      .beginner-badge {
+        background: #fef3c7;
+        color: #92400e;
+        border: 1px solid #fde68a;
+        border-radius: var(--radius-pill);
+        padding: 0.25rem 0.8rem;
+        font-size: 0.75rem;
+        font-weight: 700;
+      }
+      [data-theme="dark"] .beginner-badge {
+        background: #271f00;
+        color: #fbbf24;
+        border-color: #3d2e00;
+      }
+
+      .cards-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.25rem;
+        margin-bottom: 1.25rem;
+      }
+      @media (max-width: 900px) {
+        .cards-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (max-width: 600px) {
+        .cards-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .cards-grid-2 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      @media (max-width: 600px) {
+        .cards-grid-2 {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .learn-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1.4rem;
+        box-shadow: var(--shadow-sm);
+        transition:
+          box-shadow 0.2s,
+          transform 0.2s;
+      }
+      .learn-card:hover {
+        box-shadow: var(--shadow-md);
+        transform: translateY(-2px);
+      }
+      .learn-card-header {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        margin-bottom: 1rem;
+      }
+      .learn-card-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+      }
+      .icon-blue {
+        background: #dbeafe;
+        color: #1d4ed8;
+      }
+      .icon-red {
+        background: #fee2e2;
+        color: #dc2626;
+      }
+      .icon-teal {
+        background: #ccfbf1;
+        color: #0f766e;
+      }
+      .icon-amber {
+        background: #fef3c7;
+        color: #d97706;
+      }
+      .icon-violet {
+        background: #ede9fe;
+        color: #7c3aed;
+      }
+      [data-theme="dark"] .icon-blue {
+        background: #1e3a5f;
+        color: #60a5fa;
+      }
+      [data-theme="dark"] .icon-red {
+        background: #3f1212;
+        color: #f87171;
+      }
+      [data-theme="dark"] .icon-teal {
+        background: #0f2a25;
+        color: #2dd4bf;
+      }
+      [data-theme="dark"] .icon-amber {
+        background: #2a1a00;
+        color: #fbbf24;
+      }
+      [data-theme="dark"] .icon-violet {
+        background: #2d1f5e;
+        color: #a78bfa;
+      }
+
+      .learn-card-title {
+        font-family: "Syne", sans-serif;
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      /* ── TIMELINE STEPS ─────────────────────────────────── */
+      .timeline {
+        border-left: 3px solid var(--accent-dim);
+        padding-left: 1rem;
+      }
+      .timeline-step {
+        margin-bottom: 0.7rem;
+        font-size: 0.88rem;
+        color: var(--text-secondary);
+      }
+      .timeline-step:last-child {
+        margin-bottom: 0;
+      }
+      .step-num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        background: var(--accent);
+        color: white;
+        border-radius: 50%;
+        font-size: 0.7rem;
+        font-weight: 700;
+        margin-right: 0.4rem;
+        flex-shrink: 0;
+      }
+      .timeline-step code {
+        background: var(--bg-code);
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        padding: 0.1rem 0.4rem;
+        font-family: "DM Mono", monospace;
+        font-size: 0.8rem;
+        color: var(--text-code);
+      }
+      [data-theme="dark"] .timeline-step code {
+        color: #7ee787;
+      }
+      .timeline-step p {
+        margin-top: 0.3rem;
+        color: var(--text-muted);
+        font-size: 0.82rem;
+      }
+
+      /* ── FIX CARD ────────────────────────────────────────── */
+      .fix-item {
+        padding: 0.7rem 0;
+        border-bottom: 1px solid var(--border-light);
+      }
+      .fix-item:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+      .fix-tag {
+        display: inline-block;
+        background: var(--bg-code);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-pill);
+        padding: 0.15rem 0.6rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 0.3rem;
+      }
+      .fix-cmd {
+        font-family: "DM Mono", monospace;
+        font-size: 0.82rem;
+        color: var(--text-code);
+        background: var(--bg-code);
+        border: 1px solid var(--border);
+        padding: 0.2rem 0.5rem;
+        border-radius: 5px;
+      }
+      [data-theme="dark"] .fix-cmd {
+        color: #7ee787;
+      }
+
+      /* ── GLOSSARY ───────────────────────────────────────── */
+      .glossary-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.7rem;
+      }
+      .gloss-item {
+      }
+      .gloss-term {
+        display: inline-block;
+        background: var(--accent-muted);
+        color: var(--accent);
+        border: 1px solid var(--accent-dim);
+        border-radius: var(--radius-pill);
+        padding: 0.2rem 0.7rem;
+        font-size: 0.78rem;
+        font-weight: 700;
+        margin-bottom: 0.2rem;
+      }
+      .gloss-def {
+        font-size: 0.82rem;
+        color: var(--text-muted);
+      }
+
+      .quote-box {
+        background: var(--accent-muted);
+        border: 1px solid var(--accent-dim);
+        border-radius: var(--radius-sm);
+        padding: 0.75rem 1rem;
+        font-size: 0.85rem;
+        color: var(--accent);
+        font-weight: 500;
+        margin-top: 1rem;
+      }
+
+      /* ── COLLAB & GRAPH CARDS ──────────────────────────── */
+      .collab-list {
+        list-style: none;
+        padding: 0;
+        margin: 0.75rem 0 0;
+      }
+      .collab-list li {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+        margin-bottom: 0.6rem;
+        font-size: 0.88rem;
+        color: var(--text-secondary);
+      }
+      .collab-list li i {
+        color: var(--accent);
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+      .collab-list li code {
+        background: var(--bg-code);
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        padding: 0.1rem 0.4rem;
+        font-family: "DM Mono", monospace;
+        font-size: 0.8rem;
+        color: var(--text-code);
+      }
+      [data-theme="dark"] .collab-list li code {
+        color: #7ee787;
+      }
+      .sub-tip {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        margin-top: 0.5rem;
+      }
+      .sub-tip code {
+        background: var(--bg-code);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        padding: 0.1rem 0.35rem;
+        font-family: "DM Mono", monospace;
+        font-size: 0.78rem;
+        color: var(--text-code);
+      }
+      [data-theme="dark"] .sub-tip code {
+        color: #7ee787;
+      }
+
+      .terminal-block {
+        background: var(--bg-terminal);
+        color: #7ee787;
+        font-family: "DM Mono", monospace;
+        font-size: 0.85rem;
+        padding: 0.75rem 1rem;
+        border-radius: var(--radius-sm);
+        margin: 0.75rem 0 0.5rem;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+      }
+      .graph-copy-btn {
+        background: var(--accent);
+        color: white;
+        border: none;
+        border-radius: var(--radius-pill);
+        padding: 0.4rem 1rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: "DM Sans", sans-serif;
+        transition: opacity 0.2s;
+      }
+      .graph-copy-btn:hover {
+        opacity: 0.85;
+      }
+      .graph-note {
+        font-size: 0.82rem;
+        color: var(--text-muted);
+        margin-top: 0.6rem;
+      }
+
+      /* ── TOAST ────────────────────────────────────────── */
+      .toast {
+        position: fixed;
+        bottom: 1.75rem;
+        left: 50%;
+        transform: translateX(-50%) translateY(10px);
+        background: #0f172a;
+        color: #f8fafc;
+        padding: 0.55rem 1.3rem;
+        border-radius: var(--radius-pill);
+        font-size: 0.85rem;
+        font-weight: 600;
+        z-index: 200;
+        opacity: 0;
+        pointer-events: none;
+        transition:
+          opacity 0.2s,
+          transform 0.2s;
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        white-space: nowrap;
+      }
+      [data-theme="dark"] .toast {
+        background: #e6edf3;
+        color: #0f172a;
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      /* ── FOOTER ────────────────────────────────────────── */
+      footer {
+        text-align: center;
+        padding: 2rem 1.5rem;
+        border-top: 1px solid var(--border);
+        color: var(--text-muted);
+        font-size: 0.82rem;
+        margin-top: 2.5rem;
+      }
+      footer strong {
+        color: var(--text-secondary);
+      }
+
+      /* ── EMPTY STATE ───────────────────────────────────── */
+      .empty-state {
+        text-align: center;
+        padding: 3rem;
+        color: var(--text-muted);
+      }
+      .empty-state i {
+        font-size: 2.5rem;
+        margin-bottom: 0.75rem;
+        display: block;
+      }
+
+      /* ── ANIMATIONS ─────────────────────────────────────── */
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(16px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .cmd-card {
+        animation: fadeUp 0.35s ease both;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- NAVBAR -->
+    <nav class="navbar">
+      <div class="navbar-inner">
+        <a class="brand" href="#">
+          <span class="brand-icon"><i class="bi bi-terminal-fill"></i></span>
+          Git<span class="brand-dot">&</span>GitHub
+          <span
+            style="
+              font-weight: 400;
+              color: var(--text-secondary);
+              font-size: 0.95rem;
+              font-family: &quot;DM Sans&quot;, sans-serif;
+              margin-left: 2px;
+            "
+            >· Student Hub</span
+          >
+        </a>
+        <div class="nav-right">
+          <span class="badge-pill"
+            ><i class="bi bi-mortarboard-fill"></i> Learn by doing</span
+          >
+          <button
+            class="theme-toggle"
+            id="themeToggle"
+            title="Toggle dark/light mode"
+            aria-label="Toggle theme"
+          >
+            <span class="theme-toggle-thumb" id="themeThumb">
+              <i class="bi bi-sun-fill" id="themeIcon"></i>
+            </span>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container">
+      <!-- MAIN GRID: commands + sidebar -->
+      <div class="grid-main">
+        <!-- LEFT: Command Library -->
+        <div>
+          <div class="section-header">
+            <h2 class="section-title">
+              <i class="bi bi-code-square"></i> Command Reference
+            </h2>
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+                flex-wrap: wrap;
+              "
+            >
+              <span class="result-count" id="resultCount">Loading…</span>
+              <div class="search-wrap">
+                <i class="bi bi-search"></i>
+                <input
+                  type="text"
+                  id="searchInput"
+                  class="search-input"
+                  placeholder="Search commands…"
+                  autocomplete="off"
+                />
+              </div>
+            </div>
+          </div>
+          <div id="commandsContainer">
+            <div class="empty-state">
+              <i class="bi bi-hourglass-split"></i> Loading commands…
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Notes sidebar -->
+        <div class="sidebar-sticky">
+          <div class="notes-card">
+            <div class="notes-header">
+              <i class="bi bi-pencil-square"></i>
+              <span class="notes-title">My Study Notes</span>
+            </div>
+            <textarea
+              id="userNotes"
+              class="notes-textarea"
+              placeholder="Write your reminders here…&#10;e.g. git reset --soft HEAD~1  → undo last commit"
+            ></textarea>
+            <div class="notes-actions">
+              <button id="saveNotesBtn" class="btn-save">
+                <i class="bi bi-save me-1"></i> Save
+              </button>
+              <button id="clearNotesBtn" class="btn-clear">
+                <i class="bi bi-trash3"></i> Clear
+              </button>
+            </div>
+            <div class="tip-box">
+              <strong>💡 Pro tip</strong><br />
+              Use <code>git log --oneline --graph</code> to visualize branches.
+              Keep notes organized!
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- /grid-main -->
+
+      <!-- LEARNING ZONE -->
+      <div class="learning-zone">
+        <div class="zone-header">
+          <i
+            class="bi bi-puzzle-fill"
+            style="font-size: 1.5rem; color: var(--accent)"
+          ></i>
+          <h3 class="zone-title">Student Learning Zone</h3>
+          <span class="beginner-badge">⭐ For beginners</span>
+        </div>
+
+        <!-- Row 1: 3 cards -->
+        <div class="cards-grid">
+          <!-- Daily workflow -->
+          <div class="learn-card">
+            <div class="learn-card-header">
+              <span class="learn-card-icon icon-blue"
+                ><i class="bi bi-diagram-3"></i
+              ></span>
+              <h4 class="learn-card-title">🚀 Daily Workflow</h4>
+            </div>
+            <div class="timeline">
+              <div class="timeline-step">
+                <span class="step-num">1</span><code>git pull origin main</code>
+                <p>Get latest changes first</p>
+              </div>
+              <div class="timeline-step">
+                <span class="step-num">2</span
+                ><code>git checkout -b feature/xyz</code>
+                <p>Create a new branch</p>
+              </div>
+              <div class="timeline-step">
+                <span class="step-num">3</span><code>git add .</code> +
+                <code>git commit -m "msg"</code>
+                <p>Save your work</p>
+              </div>
+              <div class="timeline-step">
+                <span class="step-num">4</span
+                ><code>git push origin feature/xyz</code>
+                <p>Share your branch</p>
+              </div>
+              <div class="timeline-step">
+                <span class="step-num">5</span>Open Pull Request on GitHub
+                <p>Team reviews your work</p>
+              </div>
+            </div>
+            <p class="sub-tip" style="margin-top: 0.8rem">
+              Always start with <code>git status</code> to see what's going on.
+            </p>
+          </div>
+
+          <!-- Git Rescue -->
+          <div class="learn-card">
+            <div class="learn-card-header">
+              <span class="learn-card-icon icon-red"
+                ><i class="bi bi-tools"></i
+              ></span>
+              <h4 class="learn-card-title">🛠️ Git Rescue: Quick Fixes</h4>
+            </div>
+            <div>
+              <div class="fix-item">
+                <span class="fix-tag">😱 Wrong commit message</span><br />
+                <code class="fix-cmd">git commit --amend -m "new message"</code>
+              </div>
+              <div class="fix-item">
+                <span class="fix-tag">🗑️ Accidentally staged a file</span><br />
+                <code class="fix-cmd">git restore --staged filename</code>
+              </div>
+              <div class="fix-item">
+                <span class="fix-tag">💥 Merge conflict panic</span><br />
+                Fix file → <code class="fix-cmd">git add .</code> →
+                <code class="fix-cmd">git commit</code>
+              </div>
+              <div class="fix-item">
+                <span class="fix-tag">⏪ Undo last commit (keep changes)</span
+                ><br />
+                <code class="fix-cmd">git reset --soft HEAD~1</code>
+              </div>
+            </div>
+            <p class="sub-tip" style="margin-top: 0.75rem">
+              Most mistakes are reversible — use <code>git reflog</code> as your
+              safety net.
+            </p>
+          </div>
+
+          <!-- Glossary -->
+          <div class="learn-card">
+            <div class="learn-card-header">
+              <span class="learn-card-icon icon-teal"
+                ><i class="bi bi-book-half"></i
+              ></span>
+              <h4 class="learn-card-title">📖 Git Vocabulary</h4>
+            </div>
+            <div class="glossary-grid">
+              <div class="gloss-item">
+                <span class="gloss-term">Repository</span>
+                <p class="gloss-def">Folder with .git</p>
+              </div>
+              <div class="gloss-item">
+                <span class="gloss-term">Commit</span>
+                <p class="gloss-def">Snapshot of code</p>
+              </div>
+              <div class="gloss-item">
+                <span class="gloss-term">Branch</span>
+                <p class="gloss-def">Isolated line of work</p>
+              </div>
+              <div class="gloss-item">
+                <span class="gloss-term">Merge</span>
+                <p class="gloss-def">Combine branches</p>
+              </div>
+              <div class="gloss-item">
+                <span class="gloss-term">Remote</span>
+                <p class="gloss-def">GitHub / GitLab server</p>
+              </div>
+              <div class="gloss-item">
+                <span class="gloss-term">Clone</span>
+                <p class="gloss-def">Copy repo locally</p>
+              </div>
+              <div class="gloss-item">
+                <span class="gloss-term">Fork</span>
+                <p class="gloss-def">Your own GitHub copy</p>
+              </div>
+              <div class="gloss-item">
+                <span class="gloss-term">Stash</span>
+                <p class="gloss-def">Temp hide changes</p>
+              </div>
+            </div>
+            <div class="quote-box">
+              💬 Think of commits as save points in a game — you can go back
+              anytime!
+            </div>
+          </div>
+        </div>
+        <!-- /cards-grid -->
+
+        <!-- Row 2: 2 cards -->
+        <div class="cards-grid cards-grid-2">
+          <!-- GitHub Collaboration -->
+          <div class="learn-card">
+            <div class="learn-card-header">
+              <span class="learn-card-icon icon-violet"
+                ><i class="bi bi-people-fill"></i
+              ></span>
+              <h4 class="learn-card-title">
+                🔁 GitHub Collaboration in 3 Steps
+              </h4>
+            </div>
+            <ul class="collab-list">
+              <li>
+                <i class="bi bi-arrow-right-circle-fill"></i>
+                <div>
+                  <strong>Fork</strong> a repo → your own copy on GitHub
+                </div>
+              </li>
+              <li>
+                <i class="bi bi-arrow-right-circle-fill"></i>
+                <div>
+                  <strong>Clone</strong> your fork →
+                  <code>git clone your-fork-url</code>
+                </div>
+              </li>
+              <li>
+                <i class="bi bi-arrow-right-circle-fill"></i>
+                <div>
+                  <strong>Pull Request</strong> → propose changes back to the
+                  original project
+                </div>
+              </li>
+            </ul>
+            <p class="sub-tip">
+              Keep your fork synced using <code>git fetch upstream</code> then
+              <code>git merge upstream/main</code>.
+            </p>
+          </div>
+
+          <!-- Graph command -->
+          <div class="learn-card">
+            <div class="learn-card-header">
+              <span class="learn-card-icon icon-amber"
+                ><i class="bi bi-graph-up"></i
+              ></span>
+              <h4 class="learn-card-title">
+                🧠 Visualize Branches with git log
+              </h4>
+            </div>
+            <p style="font-size: 0.88rem; color: var(--text-secondary)">
+              Run this to see a beautiful commit tree in your terminal:
+            </p>
+            <div class="terminal-block">
+              git log --oneline --graph --all --decorate
+            </div>
+            <button
+              class="graph-copy-btn copy-btn"
+              data-cmd="git log --oneline --graph --all --decorate"
+            >
+              <i class="bi bi-clipboard me-1"></i> Copy command
+            </button>
+            <p class="graph-note">
+              Use this to understand how branches diverge and merge — super
+              helpful before a PR!
+            </p>
+          </div>
+        </div>
+        <!-- /cards-grid-2 -->
+      </div>
+      <!-- /learning-zone -->
+    </div>
+    <!-- /container -->
+
+    <footer>
+      <p>
+        <strong>Git & GitHub Student Hub</strong> — 40+ commands with rescue
+        workflows, glossary & visual guides
+      </p>
+      <p style="margin-top: 0.35rem">
+        Built with care · Copy any command · Save personal notes · Master
+        version control 🚀
+      </p>
+    </footer>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+      // ── DATA ────────────────────────────────────────────────
+      const CATEGORIES = [
+        {
+          name: "🔧 Setup & Init",
+          icon: "bi bi-tools",
+          commands: [
+            {
+              cmd: "git init",
+              desc: "Initialize a fresh Git repository in current folder.",
+            },
+            {
+              cmd: "git clone <repo-url>",
+              desc: "Download a full remote repository from GitHub.",
+            },
+            {
+              cmd: 'git config --global user.name "Your Name"',
+              desc: "Set your name for all commits globally.",
+            },
+            {
+              cmd: 'git config --global user.email "email@example.com"',
+              desc: "Set your email for GitHub history.",
+            },
+            {
+              cmd: "git remote -v",
+              desc: "View which remote URLs your repo is connected to.",
+            },
+          ],
+        },
+        {
+          name: "📸 Snapshots & Staging",
+          icon: "bi bi-camera",
+          commands: [
+            {
+              cmd: "git status",
+              desc: "Check what's modified or staged — your best friend!",
+            },
+            {
+              cmd: "git add <file>",
+              desc: "Stage a specific file for the next commit.",
+            },
+            {
+              cmd: "git add .",
+              desc: "Stage all changes: new, modified, and deleted.",
+            },
+            {
+              cmd: 'git commit -m "message"',
+              desc: "Save a snapshot of all staged changes.",
+            },
+            {
+              cmd: 'git commit --amend -m "new msg"',
+              desc: "Edit the last commit message or add missed changes.",
+            },
+            {
+              cmd: "git restore <file>",
+              desc: "Discard uncommitted changes in a file (careful!).",
+            },
+            {
+              cmd: "git restore --staged <file>",
+              desc: "Unstage a file but keep your edits.",
+            },
+            { cmd: "git diff", desc: "View unstaged changes line by line." },
+            {
+              cmd: "git diff --staged",
+              desc: "View changes that are staged but not yet committed.",
+            },
+          ],
+        },
+        {
+          name: "🌿 Branching & Merging",
+          icon: "bi bi-diagram-3",
+          commands: [
+            {
+              cmd: "git branch",
+              desc: "List all local branches; current one is highlighted.",
+            },
+            {
+              cmd: "git branch <name>",
+              desc: "Create a new branch (stays on current branch).",
+            },
+            {
+              cmd: "git checkout <branch>",
+              desc: "Switch to an existing branch.",
+            },
+            {
+              cmd: "git switch -c <branch>",
+              desc: "Create and switch to a new branch (modern way).",
+            },
+            {
+              cmd: "git merge <branch>",
+              desc: "Merge target branch into your current branch.",
+            },
+            {
+              cmd: "git merge --abort",
+              desc: "Cancel a merge that ran into conflicts.",
+            },
+            {
+              cmd: "git stash",
+              desc: "Temporarily stash (hide) local uncommitted changes.",
+            },
+            {
+              cmd: "git stash pop",
+              desc: "Restore stashed changes and remove from stash list.",
+            },
+            { cmd: "git stash list", desc: "View all stashed entries." },
+            {
+              cmd: "git branch -d <branch>",
+              desc: "Safely delete a branch (checks it's merged).",
+            },
+            {
+              cmd: "git branch -D <branch>",
+              desc: "Force delete a branch regardless of merge status.",
+            },
+          ],
+        },
+        {
+          name: "☁️ Remote & GitHub Sync",
+          icon: "bi bi-cloud-upload",
+          commands: [
+            {
+              cmd: "git remote add origin <url>",
+              desc: "Connect your local repo to a GitHub remote.",
+            },
+            {
+              cmd: "git fetch",
+              desc: "Download updates from remote but don't merge yet.",
+            },
+            {
+              cmd: "git pull",
+              desc: "Fetch + merge remote changes into your current branch.",
+            },
+            {
+              cmd: "git pull --rebase",
+              desc: "Fetch + rebase instead of merge (cleaner history).",
+            },
+            {
+              cmd: "git push",
+              desc: "Upload your local commits to the remote.",
+            },
+            {
+              cmd: "git push -u origin main",
+              desc: "Push and set upstream tracking (first push).",
+            },
+            {
+              cmd: "git push origin --delete <branch>",
+              desc: "Delete a remote branch on GitHub.",
+            },
+            {
+              cmd: "git remote set-url origin <new-url>",
+              desc: "Change the GitHub repository URL.",
+            },
+          ],
+        },
+        {
+          name: "📜 History & Explore",
+          icon: "bi bi-clock-history",
+          commands: [
+            { cmd: "git log", desc: "Show full commit history with details." },
+            {
+              cmd: "git log --oneline --graph",
+              desc: "Compact, visual branch graph — great for understanding history.",
+            },
+            {
+              cmd: "git log --oneline --graph --all --decorate",
+              desc: "Full graph including all branches and tags.",
+            },
+            {
+              cmd: "git show <hash>",
+              desc: "See exactly what changed in a specific commit.",
+            },
+            {
+              cmd: "git diff HEAD~1",
+              desc: "Compare current state with the previous commit.",
+            },
+            {
+              cmd: "git blame <file>",
+              desc: "See who last changed each line — useful for teams.",
+            },
+            {
+              cmd: "git tag v1.0",
+              desc: "Mark a specific commit as a release or milestone.",
+            },
+            {
+              cmd: "git reflog",
+              desc: "Recover 'lost' commits — your ultimate safety net!",
+            },
+          ],
+        },
+        {
+          name: "↩️ Undo & Reset",
+          icon: "bi bi-arrow-counterclockwise",
+          commands: [
+            {
+              cmd: "git reset --soft HEAD~1",
+              desc: "Undo last commit but keep all changes staged.",
+            },
+            {
+              cmd: "git reset --mixed HEAD~1",
+              desc: "Undo last commit and unstage changes (default).",
+            },
+            {
+              cmd: "git reset --hard HEAD~1",
+              desc: "Completely remove last commit and all changes (dangerous!).",
+            },
+            {
+              cmd: "git revert <hash>",
+              desc: "Create a new commit that undoes a previous commit (safe for teams).",
+            },
+            {
+              cmd: "git clean -fd",
+              desc: "Delete all untracked files and directories.",
+            },
+          ],
+        },
+        {
+          name: "🐙 GitHub CLI Specials",
+          icon: "bi bi-github",
+          commands: [
+            {
+              cmd: "gh repo create my-project",
+              desc: "Create a new GitHub repo directly from terminal.",
+            },
+            {
+              cmd: 'gh pr create --title "new feature"',
+              desc: "Open a pull request using the GitHub CLI.",
+            },
+            {
+              cmd: "git clone git@github.com:user/repo.git",
+              desc: "SSH clone — no password prompt each time.",
+            },
+            {
+              cmd: "git fetch --prune",
+              desc: "Remove stale remote-tracking branches deleted on GitHub.",
+            },
+            {
+              cmd: "gh repo fork owner/repo --clone",
+              desc: "Fork and clone a repo in one command.",
+            },
+          ],
+        },
+      ];
+
+      // ── RENDER ────────────────────────────────────────────
+      function renderCommands(filter = "") {
+        const container = document.getElementById("commandsContainer");
+        const lf = filter.trim().toLowerCase();
+        let total = 0,
+          html = "";
+
+        for (const cat of CATEGORIES) {
+          const filtered = cat.commands.filter(
+            (c) =>
+              lf === "" ||
+              c.cmd.toLowerCase().includes(lf) ||
+              c.desc.toLowerCase().includes(lf),
+          );
+          if (!filtered.length) continue;
+          total += filtered.length;
+
+          html += `<div class="cmd-card">
+      <div class="cat-header">
+        <i class="${cat.icon}"></i>
+        <span class="cat-title">${cat.name}</span>
+        <span class="cat-count">${filtered.length}</span>
+      </div>`;
+
+          for (const c of filtered) {
+            const safeCmd = c.cmd.replace(/"/g, "&quot;");
+            html += `<div class="cmd-row">
+        <div class="cmd-left">
+          <code class="cmd-code">${c.cmd}</code>
+          <span class="cmd-desc">${c.desc}</span>
+        </div>
+        <button class="copy-btn" data-cmd="${safeCmd}"><i class="bi bi-files"></i> Copy</button>
+      </div>`;
+          }
+          html += `</div>`;
+        }
+
+        if (!total) {
+          html = `<div class="empty-state"><i class="bi bi-emoji-frown"></i><h5>No commands found</h5><p>Try "branch", "push", or "log"</p></div>`;
+        }
+        container.innerHTML = html;
+        document.getElementById("resultCount").textContent =
+          `${total} command${total !== 1 ? "s" : ""}`;
+      }
+
+      // ── TOAST ─────────────────────────────────────────────
+      let toastTimer;
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove("show"), 1800);
+      }
+
+      // ── COPY ──────────────────────────────────────────────
+      document.body.addEventListener("click", (e) => {
+        const btn = e.target.closest(".copy-btn");
+        if (!btn) return;
+        const cmd = btn.getAttribute("data-cmd");
+        if (!cmd) return;
+        navigator.clipboard
+          .writeText(cmd)
+          .then(() => {
+            const orig = btn.innerHTML;
+            btn.innerHTML = '<i class="bi bi-check-lg"></i> Copied!';
+            btn.classList.add("copied");
+            showToast(
+              "📋 Copied: " + (cmd.length > 38 ? cmd.slice(0, 35) + "…" : cmd),
+            );
+            setTimeout(() => {
+              btn.innerHTML = orig;
+              btn.classList.remove("copied");
+            }, 1300);
+          })
+          .catch(() => alert("Copy: " + cmd));
+      });
+
+      // ── SEARCH ────────────────────────────────────────────
+      document
+        .getElementById("searchInput")
+        .addEventListener("input", (e) => renderCommands(e.target.value));
+
+      // ── NOTES ─────────────────────────────────────────────
+      const notesArea = document.getElementById("userNotes");
+      const savedNotes = localStorage.getItem("git_hub_student_notes");
+      notesArea.value =
+        savedNotes ??
+        "# My Git Study Log\n- git log --oneline : quick history\n- Remember: git pull before push\n- Practice branching daily!";
+
+      document.getElementById("saveNotesBtn").addEventListener("click", () => {
+        localStorage.setItem("git_hub_student_notes", notesArea.value);
+        showToast("📓 Notes saved!");
+      });
+      document.getElementById("clearNotesBtn").addEventListener("click", () => {
+        notesArea.value = "";
+        localStorage.setItem("git_hub_student_notes", "");
+        showToast("🗑️ Notes cleared");
+      });
+
+      // ── THEME TOGGLE ──────────────────────────────────────
+      const html = document.documentElement;
+      const themeIcon = document.getElementById("themeIcon");
+      const savedTheme = localStorage.getItem("git_hub_theme") || "light";
+      html.setAttribute("data-theme", savedTheme);
+      updateThemeIcon(savedTheme);
+
+      document.getElementById("themeToggle").addEventListener("click", () => {
+        const current = html.getAttribute("data-theme");
+        const next = current === "light" ? "dark" : "light";
+        html.setAttribute("data-theme", next);
+        localStorage.setItem("git_hub_theme", next);
+        updateThemeIcon(next);
+        showToast(next === "dark" ? "🌙 Dark mode on" : "☀️ Light mode on");
+      });
+
+      function updateThemeIcon(theme) {
+        themeIcon.className =
+          theme === "dark" ? "bi bi-moon-fill" : "bi bi-sun-fill";
+      }
+
+      // ── INIT ──────────────────────────────────────────────
+      renderCommands();
+    </script>
+  </body>
+</html>
